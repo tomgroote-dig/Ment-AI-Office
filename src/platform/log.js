@@ -1,7 +1,7 @@
 // Gestructureerde JSON-logging naar stdout (Railway toont dit in Deploy Logs).
-// Alle velden gaan door redact(): geheimen, wachtwoorden, tokens en WooCommerce-sleutels verschijnen nooit in logs.
+// Alle velden gaan door redact(): geheimen, wachtwoorden, tokens, sleutels en handtekeningen verschijnen nooit in logs.
 const LEVELS = { debug: 10, info: 20, warn: 30, error: 40 };
-const SECRET_KEY = /pass(word)?|secret|token|authorization|cookie|consumer_?key|consumer_?secret|api_?key|credential|session/i;
+const SECRET_KEY = /pass(word)?|secret|token|authorization|cookie|consumer_?key|consumer_?secret|api_?key|credential|session|signing_?key|private_?key|seed|signature/i;
 const SECRET_VALUE = [
   /\bck_[0-9a-z_]{10,}/gi, /\bcs_[0-9a-z_]{10,}/gi, // WooCommerce-sleutels
   /\bmdt_[A-Za-z0-9_-]{10,}/g, // API-tokens van dit dashboard

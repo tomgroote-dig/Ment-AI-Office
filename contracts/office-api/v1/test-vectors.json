@@ -1,0 +1,53 @@
+{
+    "note": "Testvectoren voor contract v1. Deze sleutel is publiek en alleen voor tests; registreer hem nooit in een echt dashboard.",
+    "seedDerivation": "sha256(\"mente-office-testvector-v1-NIET-VOOR-PRODUCTIE\")",
+    "seedHex": "ca14f85efbd97cfa6fe9adfd0c9bc373fd266e5ccb89bf7d337660383dd61830",
+    "publicKey": "AvbmZDsAV+gwVvYuB/9ctjvI4liCLcW42n4jAzH9Sjs=",
+    "cases": [
+        {
+            "method": "GET",
+            "route": "/mente-office/v1/status",
+            "query": {},
+            "timestamp": 1797440000,
+            "nonce": "testnonce-0000000001",
+            "body": "",
+            "canonical": "MENTE-OFFICE-V1\nGET\n/mente-office/v1/status\n\n1797440000\ntestnonce-0000000001\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "signature": "C54GtJz4cPd1BH0SROauOWPvndc7Up9X0VztoqWzPLJcPEeA5bqPEsS/QA+cq6mSXQtGCxFUdyR99zc9TnWDDQ=="
+        },
+        {
+            "method": "GET",
+            "route": "/mente-office/v1/events",
+            "query": {
+                "limit": "10",
+                "after": "42"
+            },
+            "timestamp": 1797440001,
+            "nonce": "testnonce-0000000002",
+            "body": "",
+            "canonical": "MENTE-OFFICE-V1\nGET\n/mente-office/v1/events\nafter=42&limit=10\n1797440001\ntestnonce-0000000002\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "signature": "Azx9z4QKxKrvSZdwRxboKRsHLFL4kfedd1/i4rt7tIwDGUNHm+bbikPBUov/9Iu9hIaGP59dSmfIrkz6RQM5DQ=="
+        },
+        {
+            "method": "GET",
+            "route": "/mente-office/v1/proposals",
+            "query": {
+                "status": "open"
+            },
+            "timestamp": 1797440002,
+            "nonce": "testnonce-0000000003",
+            "body": "",
+            "canonical": "MENTE-OFFICE-V1\nGET\n/mente-office/v1/proposals\nstatus=open\n1797440002\ntestnonce-0000000003\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "signature": "odNu4e5wzSuJTUPYPxMxecDZ3PQdeeBbZLxUaMdHCj8+4GYhgbeFXBQIhaGDOFLPFclAUgblae1fRTOJ5o02Bw=="
+        },
+        {
+            "method": "POST",
+            "route": "/mente-office/v1/status",
+            "query": {},
+            "timestamp": 1797440003,
+            "nonce": "testnonce-0000000004",
+            "body": "{\"a\":1}",
+            "canonical": "MENTE-OFFICE-V1\nPOST\n/mente-office/v1/status\n\n1797440003\ntestnonce-0000000004\n015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862",
+            "signature": "TY6rPpgprgOaHayCEaT35Kg6BrwpoRQG1i69mJUr8sr5U6oQubCM5D/oDbV1kVoOHYUCnFRbck9gM9TqhhiOBA=="
+        }
+    ]
+}

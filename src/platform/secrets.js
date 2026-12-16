@@ -1,7 +1,7 @@
 // Versleuteling van koppelingsgeheimen in de database (AES-256-GCM, Node.js crypto).
 // Sleutel: CREDENTIALS_ENCRYPTION_KEY (32 bytes). Voor de eerste organisatie mogen sleutels ook uit Railway-secrets komen.
 import crypto from 'node:crypto';
-import { decodeKey } from '../config.js';
+import { decodeKey } from './config.js';
 
 export function encryptSecret(plain, keyStr) {
   const key = decodeKey(keyStr);

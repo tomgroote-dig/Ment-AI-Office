@@ -44,7 +44,7 @@ export function verifyTotp(secretB32, code, { ms = Date.now(), window = 1, lastU
   return null;
 }
 
-export function otpauthUri({ secret, account, issuer = 'Menté Dashboard' }) {
+export function otpauthUri({ secret, account, issuer = 'Menté AI Office' }) {
   return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=${STEP_SECONDS}`;
 }
 

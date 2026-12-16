@@ -1,10 +1,12 @@
 // Authenticatie: login, sessies (server-side opgeslagen, alleen hash van het token), CSRF-tokens,
-// bescherming tegen brute-force, eerste installatie (setup) en API-tokens voor de toekomstige mobiele app.
+// bescherming tegen brute-force, verplichte tweestapsverificatie (TOTP) en eerste installatie (setup).
+// Overgenomen uit Menté Dashboard 0.4.0. Bewust verwijderd: API-tokens (Bearer). Het AI Office heeft alleen
+// browsersessies met tweede factor; machine-toegang loopt uitsluitend via de ondertekende Office-API van het dashboard.
 import crypto from 'node:crypto';
 import { hashPassword, verifyPassword, burnPasswordCheck, validatePassword } from './passwords.js';
 import { permissionsFor, ROLES } from './permissions.js';
 import { generateSecret, verifyTotp, otpauthUri, generateRecoveryCodes, normalizeRecoveryCode } from './totp.js';
-import { encryptSecret, decryptSecret } from '../connectors/secrets.js';
+import { encryptSecret, decryptSecret } from '../secrets.js';
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -17,7 +19,7 @@ export function createAuth({ db, config, log }) {
   const secret = config.sessionSecret || 'alleen-voor-lokale-ontwikkeling-niet-in-productie-gebruiken';
   const hmac = (data) => crypto.createHmac('sha256', secret).update(data).digest('base64url');
   const idleMs = config.sessionIdleHours * 3600e3, absMs = config.sessionAbsoluteDays * 86400e3;
-  const cookieName = config.isProd ? '__Host-mente_sid' : 'mente_sid';
+  const cookieName = config.isProd ? '__Host-mente_office_sid' : 'mente_office_sid';
   const ipKey = (ip) => `ip:${hmac(`ip:${ip}`).slice(0, 32)}`;
   const emailKey = (email) => `email:${hmac(`email:${email.toLowerCase()}`).slice(0, 32)}`;
   const csrfFor = (sessionId) => hmac(`csrf:${sessionId}`);
@@ -91,10 +93,8 @@ export function createAuth({ db, config, log }) {
     return { ...s, mfa, csrfToken: csrfFor(s.sessionId), user: { id: u.id, email: u.email, name: u.display_name }, organization: { id: m.id, name: m.name, slug: m.slug }, role: m.role };
   }
 
-  /** Bepaalt de ingelogde gebruiker uit cookie (browser) of Bearer-token (mobiele app). Geeft null als niet ingelogd. */
+  /** Bepaalt de ingelogde gebruiker uit het sessiecookie. Geeft null als niet ingelogd. */
   async function resolve(req) {
-    const auth = req.headers.authorization || '';
-    if (auth.startsWith('Bearer mdt_')) return resolveApiToken(auth.slice(7));
     const token = readCookie(req.headers.cookie);
     if (!token || token.length < 20) return null;
     const r = await db.query(`SELECT s.id, s.user_id, s.organization_id, s.last_seen_at, s.absolute_expires_at, s.mfa_verified, u.email, u.display_name, m.role, o.name AS org_name, o.slug,
@@ -109,28 +109,9 @@ export function createAuth({ db, config, log }) {
     if (Date.now() - new Date(s.last_seen_at).getTime() > SESSION_TOUCH_MS) {
       await db.query(`UPDATE sessions SET last_seen_at = now(), idle_expires_at = least(now() + ($2 || ' milliseconds')::interval, absolute_expires_at) WHERE id = $1`, [s.id, String(idleMs)]);
     }
-    const mfaVerified = s.mfa_verified || (!mfaRequired && !s.mfa_enrolled);
+    const mfaVerified = s.mfa_verified === true || (!mfaRequired && !s.mfa_enrolled);
     return { via: 'cookie', sessionId: s.id, csrfToken: csrfFor(s.id), mfaVerified, mfaState: mfaVerified ? 'ok' : s.mfa_enrolled ? 'verify' : 'enroll',
       user: { id: s.user_id, email: s.email, name: s.display_name }, org: { id: s.organization_id, name: s.org_name, slug: s.slug }, role: s.role, permissions: permissionsFor(s.role) };
-  }
-
-  async function resolveApiToken(token) {
-    const r = await db.query(`SELECT t.id, t.user_id, t.organization_id, t.scopes, u.email, u.display_name, m.role, o.name AS org_name, o.slug
-      FROM api_tokens t JOIN users u ON u.id = t.user_id JOIN memberships m ON m.user_id = t.user_id AND m.organization_id = t.organization_id
-      JOIN organizations o ON o.id = t.organization_id
-      WHERE t.token_hash = $1 AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > now()) AND u.disabled_at IS NULL AND o.status = 'active'`, [sha256(token)]);
-    const t = r.rows[0];
-    if (!t) return null;
-    db.query('UPDATE api_tokens SET last_used_at = now() WHERE id = $1', [t.id]).catch(() => {});
-    const scopes = Array.isArray(t.scopes) ? t.scopes : String(t.scopes).replace(/[{}]/g, '').split(',').filter(Boolean);
-    return { via: 'token', tokenId: t.id, mfaVerified: true, mfaState: 'ok', user: { id: t.user_id, email: t.email, name: t.display_name }, org: { id: t.organization_id, name: t.org_name, slug: t.slug }, role: t.role, permissions: permissionsFor(t.role).filter((p) => scopes.includes(p)) };
-  }
-
-  async function createApiToken({ userId, orgId, name, scopes = ['data:read'], days = 90 }) {
-    const token = `mdt_${crypto.randomBytes(32).toString('base64url')}`;
-    await db.query(`INSERT INTO api_tokens (user_id, organization_id, name, token_hash, scopes, expires_at) VALUES ($1, $2, $3, $4, $5, now() + ($6 || ' days')::interval)`,
-      [userId, orgId, name, sha256(token), scopes, String(days)]);
-    return token; // wordt alleen nu getoond; daarna is alleen de hash bekend
   }
 
   // ---------------- Tweefactorauthenticatie (TOTP) ----------------
@@ -204,7 +185,7 @@ export function createAuth({ db, config, log }) {
   const logout = (sessionId) => db.query('UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL', [sessionId]);
   const logoutAll = (userId) => db.query('UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
   const verifyCsrf = (ctx, header) => {
-    if (!ctx || ctx.via !== 'cookie') return ctx?.via === 'token';
+    if (!ctx || ctx.via !== 'cookie') return false;
     const a = Buffer.from(String(header || '')), b = Buffer.from(ctx.csrfToken);
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   };
@@ -250,5 +231,5 @@ export function createAuth({ db, config, log }) {
   const cleanup = () => db.query(`DELETE FROM sessions WHERE absolute_expires_at < now() - interval '7 days' OR (revoked_at IS NOT NULL AND revoked_at < now() - interval '7 days');
     DELETE FROM login_throttle WHERE coalesce(locked_until, first_failure_at) < now() - interval '1 day';`);
 
-  return { cookieName, login, resolve, logout, logoutAll, verifyCsrf, clearCookie, needsSetup, setup, createUser, createApiToken, cleanup, readCookie, mfaStart, mfaEnroll, mfaVerify, resetMfa };
+  return { cookieName, login, resolve, logout, logoutAll, verifyCsrf, clearCookie, needsSetup, setup, createUser, cleanup, readCookie, mfaStart, mfaEnroll, mfaVerify, resetMfa };
 }

@@ -1,0 +1,54 @@
+{
+  "contract": "1.0.0",
+  "namespace": "mente-office/v1",
+  "description": "Office-API van het Menté Dashboard voor de zelfstandige AI Office-applicatie. Alleen lezen (fase S1).",
+  "signing": {
+    "algorithm": "Ed25519",
+    "headers": {
+      "key": "X-Office-Key",
+      "timestamp": "X-Office-Timestamp",
+      "nonce": "X-Office-Nonce",
+      "signature": "X-Office-Signature"
+    },
+    "canonical": [
+      "MENTE-OFFICE-V1",
+      "METHOD (hoofdletters)",
+      "route (bijv. /mente-office/v1/events, zonder /wp-json of ?rest_route)",
+      "query: sleutels bytegewijs gesorteerd, k=v gescheiden door &, zonder codering (waarden alleen [A-Za-z0-9_.:-]{0,64}); leeg als geen query",
+      "timestamp (Unix-seconden)",
+      "nonce ([A-Za-z0-9_-]{16,64}, uniek per verzoek)",
+      "sha256-hex van de ruwe body (ook bij een lege body)"
+    ],
+    "separator": "\n",
+    "maxClockSkewSeconds": 60,
+    "keyIdPattern": "^[a-z0-9]{8}$"
+  },
+  "scopes": {
+    "office:read": "Samengestelde gegevens, bedrijfskennis, voorstellen, mandaten, noodstoppen, CEO-overzicht van uitvoeringen, register",
+    "office:events": "Gebeurtenissen van de taakmotor vanaf een volgnummer"
+  },
+  "reservedScopes": {
+    "office:propose": "Later (S1b): voorstel of actieverzoek indienen; altijd door de beleidsmotor, standaard simulatie",
+    "office:reduce": "Later (S1b): rechten verlagen (mandaat intrekken, noodstop aanzetten, voorstel afwijzen)"
+  },
+  "neverAvailable": [
+    "goedkeuren",
+    "mandaat verlenen",
+    "noodstop opheffen",
+    "limiet of budget wijzigen",
+    "externe uitvoering",
+    "ruwe database, gebruikers, tokens, klantgegevens"
+  ],
+  "limits": { "perMinute": 120, "perHour": 3000, "maxBodyBytes": 65536 },
+  "routes": [
+    { "name": "status", "method": "GET", "path": "status", "scope": "office:read", "query": [] },
+    { "name": "registry", "method": "GET", "path": "registry", "scope": "office:read", "query": [] },
+    { "name": "overview", "method": "GET", "path": "data/overview", "scope": "office:read", "query": [] },
+    { "name": "data", "method": "GET", "path": "data/{part}", "scope": "office:read", "query": [] },
+    { "name": "knowledge", "method": "GET", "path": "knowledge", "scope": "office:read", "query": [] },
+    { "name": "proposals", "method": "GET", "path": "proposals", "scope": "office:read", "query": ["status"] },
+    { "name": "mandates", "method": "GET", "path": "mandates", "scope": "office:read", "query": [] },
+    { "name": "executions", "method": "GET", "path": "executions", "scope": "office:read", "query": [] },
+    { "name": "events", "method": "GET", "path": "events", "scope": "office:events", "query": ["after", "limit"] }
+  ]
+}

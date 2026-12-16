@@ -40,7 +40,7 @@ export async function readJson(req, limit = 100_000) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
 
 export function serveFile(send, req, res, root, urlPath) {
-  const [base, rel] = urlPath.startsWith('/shared/') ? [path.join(root, 'src', 'shared'), urlPath.slice(8)] : [path.join(root, 'public'), urlPath === '/' ? 'index.html' : urlPath.slice(1)];
+  const [base, rel] = [path.join(root, 'public'), urlPath === '/' ? 'index.html' : urlPath.slice(1)];
   let file;
   try { file = path.resolve(base, decodeURIComponent(rel)); } catch { return send(req, res, 400, { error: 'Ongeldig pad' }); }
   if (!file.startsWith(base + path.sep)) return send(req, res, 403, { error: 'Verboden' });
