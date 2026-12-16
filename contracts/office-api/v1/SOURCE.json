@@ -1,0 +1,12 @@
+{
+  "note": "Kopie van contracts/office-api/v1 uit tomgroote-dig/Ment-Dashboard. Niet hier wijzigen: wijzig het contract in het dashboard en kopieer opnieuw (zie README in deze map). De tests controleren deze checksums.",
+  "sourceRepository": "tomgroote-dig/Ment-Dashboard",
+  "sourcePath": "contracts/office-api/v1",
+  "sourceCommit": "bc02ec42b46e5151100755d2a28f6c1a26a0fc92",
+  "sha256": {
+    "contract.json": "75c6348faeb1c33541405790468dc4cdccda47ce5417c50c5d13dc95e2cfed41",
+    "registry.json": "813b896073dfee634878dcce0c0f0fa1c1e7ba133aa2ca6b5fe00c4011cc9cbb",
+    "test-vectors.json": "2491de29dd004910445b084346b74c739b4b59e810061313db0fe1d835d91e09",
+    "README.md": "7430788891b6c72ecb8513e5ee507b7c5a0e383519de7b9dde6b449dc5ceee56"
+  }
+}

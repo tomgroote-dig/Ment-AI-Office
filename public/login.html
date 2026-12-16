@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Inloggen · Menté AI Office</title>
+  <link rel="stylesheet" href="/css/office.css">
+</head>
+<body class="login">
+  <main class="card" aria-labelledby="titel">
+    <h1 id="titel">Menté AI Office</h1>
+    <p class="muted">Besloten omgeving. Inloggen met wachtwoord en tweestapsverificatie.</p>
+    <p id="melding" class="melding" role="alert" aria-live="assertive" hidden></p>
+
+    <form id="f-login" hidden>
+      <label for="email">E-mailadres</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Wachtwoord</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Inloggen</button>
+    </form>
+
+    <form id="f-verify" hidden>
+      <label for="code">Code uit je authenticator-app</label>
+      <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button type="submit">Bevestigen</button>
+      <details>
+        <summary>Telefoon kwijt? Gebruik een herstelcode</summary>
+        <label for="recovery">Herstelcode</label>
+        <input id="recovery" name="recovery" autocomplete="off">
+      </details>
+    </form>
+
+    <form id="f-enroll" hidden>
+      <p>Stel tweestapsverificatie in. Voeg deze sleutel toe aan je authenticator-app (bijvoorbeeld 1Password of Google Authenticator):</p>
+      <p><code id="secret" class="secret"></code></p>
+      <p class="muted small">Of open deze koppeling op je telefoon: <a id="uri" href="#">authenticator-koppeling</a></p>
+      <label for="enroll-code">Code uit de app</label>
+      <input id="enroll-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button type="submit">Instellen</button>
+    </form>
+
+    <section id="s-recovery" hidden>
+      <h2>Bewaar je herstelcodes</h2>
+      <p>Elke code werkt één keer. Bewaar ze op een veilige plek, niet op je telefoon.</p>
+      <ol id="codes" class="codes"></ol>
+      <a class="button" href="/">Naar het kantoor</a>
+    </section>
+
+    <form id="f-setup" hidden>
+      <h2>Eerste installatie</h2>
+      <label for="s-token">Installatiecode (SETUP_TOKEN)</label>
+      <input id="s-token" name="token" type="password" autocomplete="off" required>
+      <label for="s-name">Naam</label>
+      <input id="s-name" name="name" autocomplete="name">
+      <label for="s-email">E-mailadres</label>
+      <input id="s-email" name="email" type="email" autocomplete="username" required>
+      <label for="s-password">Wachtwoord (minimaal 12 tekens)</label>
+      <input id="s-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+      <button type="submit">Installeren</button>
+    </form>
+  </main>
+  <script src="/js/login.js" type="module"></script>
+</body>
+</html>

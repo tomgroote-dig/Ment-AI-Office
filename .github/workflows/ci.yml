@@ -1,0 +1,52 @@
+# Automatische tests bij elke push naar main en elke pull request. Bevat bewust GEEN deploystap:
+# een deployment naar Railway wordt pas ingericht in fase S5 (staging) en S6 (productie), na toestemming van Tom.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: office_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/office_test
+      REQUIRE_TEST_DATABASE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Afhankelijkheden installeren
+        run: npm ci --no-audit --no-fund
+      - name: Controle op per ongeluk gecommitte geheimen
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then echo "Een .env-bestand staat in Git"; exit 1; fi
+          if git grep -nE 'OFFICE_SIGNING_KEY=[A-Za-z0-9+/]{40,}' -- ':!tests/**'; then echo "Mogelijke privésleutel gevonden"; exit 1; fi
+          if git grep -nE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' -- ':!tests/**'; then echo "Privésleutel gevonden"; exit 1; fi
+      - name: Contractkopie ongewijzigd
+        run: node -e "import('./src/office/contract.js').then(m=>{const b=m.verifyContractCopy(); if(b.length){console.error('Afwijkend:',b); process.exit(1)} console.log('Contract', m.CONTRACT.contract, 'in orde')})"
+      - name: Tests
+        run: npm test

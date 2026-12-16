@@ -1,17 +1,12 @@
 // Optionele Cloudflare Access-laag: tokens worden echt cryptografisch gecontroleerd (RS256, aud, iss, exp).
+// Overgenomen uit Menté Dashboard 0.4.0; de app-test draait nu tegen de AI Office-app.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import http from 'node:http';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createCfAccessVerifier } from '../src/server/auth/cfAccess.js';
-import { loadConfig } from '../src/server/config.js';
-import { createLogger } from '../src/server/log.js';
-import { createApp } from '../src/server/app.js';
-import { createDemoContext } from '../src/server/contexts/demo.js';
+import { createCfAccessVerifier } from '../src/platform/auth/cfAccess.js';
+import { loadConfig } from '../src/platform/config.js';
+import { startApp } from './helpers/app.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEAM = 'mente.cloudflareaccess.com', AUD = 'a'.repeat(64);
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 const other = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -40,26 +35,22 @@ test('Cloudflare Access: geldig token geaccepteerd; vervalst, verlopen, verkeerd
   assert.ok(p && certCalls <= 3, 'sleutels worden gecachet');
 });
 
-test('Cloudflare Access: app weigert elk verzoek zonder geldig token (ook directe Railway-URL), health blijft bereikbaar', async () => {
-  const config = loadConfig({ PORT: '0', CF_ACCESS_TEAM_DOMAIN: TEAM, CF_ACCESS_AUD: AUD, STATE_FILE: path.join(ROOT, '.tmp', 'cf-state.json') });
+test('Cloudflare Access: app weigert elk verzoek zonder geldig token, health blijft bereikbaar', async (t) => {
   assert.throws(() => loadConfig({ CF_ACCESS_AUD: AUD }), /CF_ACCESS_TEAM_DOMAIN/);
-  const log = createLogger({ level: 'error', stream: { write() {} } });
-  const ctx = createDemoContext({ config, root: ROOT });
-  const server = http.createServer(createApp({ config, log, ctx, root: ROOT, options: { cfFetch: fetchImpl } }));
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${server.address().port}`;
+  const app = await startApp({ CF_ACCESS_TEAM_DOMAIN: TEAM, CF_ACCESS_AUD: AUD }, { cfFetch: fetchImpl });
+  if (!app) return t.skip('Geen PostgreSQL beschikbaar');
   try {
-    assert.equal((await fetch(`${base}/api/health`)).status, 200);
-    for (const p of ['/', '/login', '/api/data', '/js/main.js']) {
-      const r = await fetch(base + p, { redirect: 'manual' });
+    assert.equal((await fetch(`${app.base}/api/health`)).status, 200);
+    for (const p of ['/', '/login', '/api/auth/state', '/js/office.js']) {
+      const r = await fetch(app.base + p, { redirect: 'manual' });
       assert.equal(r.status, 403, p);
       assert.match(r.headers.get('x-robots-tag'), /noindex/);
     }
-    const forged = await fetch(`${base}/api/session`, { headers: { 'cf-access-jwt-assertion': sign({ aud: [AUD], iss: `https://${TEAM}`, exp: now + 60 }, { key: other.privateKey }), 'x-requested-with': 'mce' } });
+    const forged = await fetch(`${app.base}/api/auth/state`, { headers: { 'cf-access-jwt-assertion': sign({ aud: [AUD], iss: `https://${TEAM}`, exp: now + 60 }, { key: other.privateKey }) } });
     assert.equal(forged.status, 403);
-    const ok = await fetch(`${base}/api/session`, { headers: { 'cf-access-jwt-assertion': good(), 'x-requested-with': 'mce' } });
+    const ok = await fetch(`${app.base}/api/auth/state`, { headers: { 'cf-access-jwt-assertion': good() } });
     assert.equal(ok.status, 200, 'met geldig Access-token door naar de app (daar gelden de eigen regels)');
-    const cookie = await fetch(`${base}/`, { headers: { cookie: `CF_Authorization=${good()}` } });
-    assert.equal(cookie.status, 200);
-  } finally { server.closeAllConnections(); await new Promise((r) => server.close(r)); }
+    const office = await fetch(`${app.base}/api/office/state`, { headers: { 'cf-access-jwt-assertion': good() } });
+    assert.equal(office.status, 401, 'Access alleen is niet genoeg: eigen login met tweede factor blijft verplicht');
+  } finally { await app.close(); }
 });

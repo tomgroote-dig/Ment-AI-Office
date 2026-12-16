@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Menté AI Office</title>
+  <link rel="stylesheet" href="/css/office.css">
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="top">
+    <h1>Menté AI Office</h1>
+    <p class="muted" id="wie"></p>
+    <button id="uitloggen" type="button" class="link">Uitloggen</button>
+  </header>
+  <p id="melding" class="melding" role="alert" aria-live="assertive" hidden></p>
+  <main id="inhoud">
+    <section aria-labelledby="h-koppeling" class="panel">
+      <h2 id="h-koppeling">Koppeling met het Menté Dashboard</h2>
+      <p id="koppeling" aria-live="polite">Laden…</p>
+      <p class="muted small">Het kantoor leest alleen. Externe wijzigingen lopen uitsluitend via de beleidsmotor en goedkeuring in het dashboard.</p>
+    </section>
+
+    <section aria-labelledby="h-team" class="panel">
+      <h2 id="h-team">Medewerkers per ruimte</h2>
+      <p class="muted small">Status komt alleen uit echte werkopdrachten en gebeurtenissen. Geen gebeurtenis betekent: geen recente activiteit.</p>
+      <div id="ruimtes" class="rooms"></div>
+    </section>
+
+    <section aria-labelledby="h-opdrachten" class="panel">
+      <h2 id="h-opdrachten">Werkopdrachten</h2>
+      <form id="f-opdracht" class="grid" hidden>
+        <label for="o-titel">Titel</label><input id="o-titel" name="title" minlength="3" maxlength="160" required>
+        <label for="o-medewerker">Medewerker</label><select id="o-medewerker" name="employeeId" required></select>
+        <label for="o-prio">Prioriteit</label>
+        <select id="o-prio" name="priority"><option value="normaal">Normaal</option><option value="hoog">Hoog</option><option value="laag">Laag</option></select>
+        <label for="o-datum">Gereed op (optioneel)</label><input id="o-datum" name="dueOn" type="date">
+        <label for="o-oms">Omschrijving</label><textarea id="o-oms" name="description" maxlength="4000" rows="3"></textarea>
+        <span></span><button type="submit">Opdracht aanmaken</button>
+      </form>
+      <p class="muted small">Een werkopdracht is interne planning. Hij wijzigt niets buiten het kantoor en geeft geen extra bevoegdheden.</p>
+      <div class="table-wrap"><table>
+        <caption class="sr-only">Werkopdrachten</caption>
+        <thead><tr><th scope="col">Titel</th><th scope="col">Medewerker</th><th scope="col">Status</th><th scope="col">Prioriteit</th><th scope="col">Actie</th></tr></thead>
+        <tbody id="opdrachten"></tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="h-gebeurtenissen" class="panel">
+      <h2 id="h-gebeurtenissen">Recente gebeurtenissen</h2>
+      <ol id="gebeurtenissen" class="events" aria-live="polite"></ol>
+    </section>
+  </main>
+  <script src="/js/office.js" type="module"></script>
+</body>
+</html>

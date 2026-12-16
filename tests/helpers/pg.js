@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createDb } from '../../src/server/db/index.js';
-import { migrate } from '../../src/server/db/migrate.js';
+import { createDb } from '../../src/platform/db/index.js';
+import { migrate } from '../../src/platform/db/migrate.js';
 
 function findPgBin() {
   const candidates = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin', '/opt/homebrew/bin', '/usr/local/bin'];
@@ -36,7 +36,7 @@ export async function freshDatabase() {
   if (!base) { try { base = cluster ? `postgres://postgres@127.0.0.1:${cluster.port}/postgres` : startCluster(); } catch { base = null; } }
   if (!base) { if (process.env.REQUIRE_TEST_DATABASE) throw new Error('REQUIRE_TEST_DATABASE is gezet maar er is geen PostgreSQL beschikbaar.'); return null; }
   const admin = await createDb({ url: base, max: 1, ssl: 'disable' });
-  const name = `mente_test_${crypto.randomBytes(5).toString('hex')}`;
+  const name = `office_test_${crypto.randomBytes(5).toString('hex')}`;
   await admin.query(`CREATE DATABASE ${name}`);
   const u = new URL(base); u.pathname = `/${name}`;
   const db = await createDb({ url: u.toString(), max: 4, ssl: 'disable' });

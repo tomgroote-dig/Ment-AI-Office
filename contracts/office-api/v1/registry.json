@@ -1,0 +1,349 @@
+{
+    "contract": "1.0.0",
+    "employees": [
+        {
+            "id": "marketing_director",
+            "department": "leiding",
+            "actionTypes": []
+        },
+        {
+            "id": "google_ads_specialist",
+            "department": "marketing",
+            "actionTypes": [
+                "google_ads.add_exact_negative",
+                "google_ads.relink_approved_asset",
+                "google_ads.fix_final_url",
+                "google_ads.apply_known_fix"
+            ]
+        },
+        {
+            "id": "meta_ads_specialist",
+            "department": "marketing",
+            "actionTypes": [
+                "meta_ads.fix_link_nondelivering",
+                "meta_ads.apply_known_fix",
+                "meta_ads.prepare_variant_concept"
+            ]
+        },
+        {
+            "id": "seo_specialist",
+            "department": "website",
+            "actionTypes": [
+                "website.fix_internal_link",
+                "website.update_seo_meta",
+                "website.add_alt_text"
+            ]
+        },
+        {
+            "id": "content_specialist",
+            "department": "content",
+            "actionTypes": [
+                "website.fix_spelling",
+                "website.publish_blog"
+            ]
+        },
+        {
+            "id": "creative_designer",
+            "department": "content",
+            "actionTypes": []
+        },
+        {
+            "id": "web_developer",
+            "department": "website",
+            "actionTypes": [
+                "website.fix_internal_link",
+                "website.add_alt_text",
+                "website.fix_spelling"
+            ]
+        },
+        {
+            "id": "data_analyst",
+            "department": "analyse",
+            "actionTypes": []
+        },
+        {
+            "id": "financial_controller",
+            "department": "financien",
+            "actionTypes": []
+        },
+        {
+            "id": "quality_risk_manager",
+            "department": "kwaliteit",
+            "actionTypes": []
+        }
+    ],
+    "departments": [
+        "leiding",
+        "marketing",
+        "website",
+        "content",
+        "analyse",
+        "financien",
+        "kwaliteit"
+    ],
+    "actionTypes": [
+        {
+            "type": "google_ads.add_exact_negative",
+            "platform": "google_ads",
+            "objects": [
+                "campaign",
+                "ad_group"
+            ],
+            "params": [
+                "keyword",
+                "matchType"
+            ],
+            "external": true,
+            "limits": [
+                "google_ads_daily",
+                "google_negatives_daily"
+            ]
+        },
+        {
+            "type": "google_ads.relink_approved_asset",
+            "platform": "google_ads",
+            "objects": [
+                "asset_group",
+                "ad_group",
+                "campaign"
+            ],
+            "params": [
+                "assetId"
+            ],
+            "external": true,
+            "limits": [
+                "google_ads_daily"
+            ]
+        },
+        {
+            "type": "google_ads.fix_final_url",
+            "platform": "google_ads",
+            "objects": [
+                "ad",
+                "asset_group"
+            ],
+            "params": [
+                "url"
+            ],
+            "external": true,
+            "limits": [
+                "google_ads_daily"
+            ]
+        },
+        {
+            "type": "google_ads.apply_known_fix",
+            "platform": "google_ads",
+            "objects": [
+                "campaign",
+                "ad_group",
+                "ad",
+                "asset_group",
+                "keyword"
+            ],
+            "params": [
+                "fixId"
+            ],
+            "external": true,
+            "limits": [
+                "google_ads_daily"
+            ]
+        },
+        {
+            "type": "meta_ads.fix_link_nondelivering",
+            "platform": "meta_ads",
+            "objects": [
+                "ad"
+            ],
+            "params": [
+                "url"
+            ],
+            "external": true,
+            "limits": [
+                "meta_ads_daily"
+            ]
+        },
+        {
+            "type": "meta_ads.apply_known_fix",
+            "platform": "meta_ads",
+            "objects": [
+                "ad",
+                "adset"
+            ],
+            "params": [
+                "fixId"
+            ],
+            "external": true,
+            "limits": [
+                "meta_ads_daily"
+            ]
+        },
+        {
+            "type": "meta_ads.prepare_variant_concept",
+            "platform": "meta_ads",
+            "objects": [
+                "adset",
+                "campaign"
+            ],
+            "params": [
+                "concept"
+            ],
+            "external": false,
+            "limits": []
+        },
+        {
+            "type": "website.fix_internal_link",
+            "platform": "website",
+            "objects": [
+                "post",
+                "page"
+            ],
+            "params": [
+                "oldUrl",
+                "newUrl",
+                "category"
+            ],
+            "external": true,
+            "limits": [
+                "website_daily"
+            ]
+        },
+        {
+            "type": "website.add_alt_text",
+            "platform": "website",
+            "objects": [
+                "attachment"
+            ],
+            "params": [
+                "altText",
+                "category"
+            ],
+            "external": true,
+            "limits": [
+                "website_daily"
+            ]
+        },
+        {
+            "type": "website.fix_spelling",
+            "platform": "website",
+            "objects": [
+                "post",
+                "page"
+            ],
+            "params": [
+                "find",
+                "replace",
+                "category"
+            ],
+            "external": true,
+            "limits": [
+                "website_daily"
+            ]
+        },
+        {
+            "type": "website.update_seo_meta",
+            "platform": "website",
+            "objects": [
+                "post",
+                "page"
+            ],
+            "params": [
+                "title",
+                "description",
+                "category"
+            ],
+            "external": true,
+            "limits": [
+                "website_daily"
+            ]
+        },
+        {
+            "type": "website.publish_blog",
+            "platform": "website",
+            "objects": [
+                "post"
+            ],
+            "params": [
+                "draftId",
+                "category"
+            ],
+            "external": true,
+            "limits": [
+                "blog_weekly"
+            ]
+        }
+    ],
+    "forbiddenKeys": [
+        "budget",
+        "daily_budget",
+        "amount_micros",
+        "bid",
+        "bidding",
+        "bidding_strategy",
+        "cpc_bid",
+        "target_roas",
+        "target_cpa",
+        "targeting",
+        "audience",
+        "location",
+        "price",
+        "regular_price",
+        "sale_price",
+        "discount",
+        "coupon",
+        "stock",
+        "inventory",
+        "payment",
+        "gateway",
+        "checkout",
+        "tracking",
+        "conversion_action",
+        "pixel",
+        "tag",
+        "security",
+        "password",
+        "api_key",
+        "user_role",
+        "capability",
+        "shipping",
+        "status",
+        "state",
+        "enabled",
+        "paused",
+        "removed",
+        "delete"
+    ],
+    "forbiddenObjects": [
+        "shared_set",
+        "product",
+        "order",
+        "coupon",
+        "shipping_zone",
+        "payment_gateway",
+        "conversion_action",
+        "user",
+        "option",
+        "campaign_budget"
+    ],
+    "limits": {
+        "google_ads_daily": {
+            "max": 3,
+            "period": "day"
+        },
+        "google_negatives_daily": {
+            "max": 3,
+            "period": "day"
+        },
+        "meta_ads_daily": {
+            "max": 3,
+            "period": "day"
+        },
+        "website_daily": {
+            "max": 5,
+            "period": "day"
+        },
+        "blog_weekly": {
+            "max": 1,
+            "period": "isoweek"
+        }
+    }
+}
